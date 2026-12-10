@@ -1023,8 +1023,30 @@ footer p {
 
 /* botão (Baixar currículo) */
 .page-cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
   text-align: center;
   padding-bottom: var(--space-6);
+}
+
+footer .page-cta__text {
+  flex: 0 0 100%;
+  margin: 0;
+  padding-inline: var(--space-4);
+  font-size: 16px;
+  color: var(--color-text-primary);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .btn {
