@@ -162,6 +162,43 @@ if (carousel && carPrev && carNext) {
   window.addEventListener('resize', updateButtons);
   updateButtons();
 
+  // Arrastar com o mouse: segurar o clique e arrastar para o lado
+  let arrasto = null;
+  let arrastou = false;
+  carousel.querySelectorAll('img').forEach((img) => { img.draggable = false; });
+  carousel.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    arrasto = { x: e.clientX, inicio: carousel.scrollLeft, id: e.pointerId };
+    arrastou = false;
+  });
+  carousel.addEventListener('pointermove', (e) => {
+    if (!arrasto || e.pointerId !== arrasto.id) return;
+    const dx = e.clientX - arrasto.x;
+    if (!arrastou && Math.abs(dx) < 6) return;
+    if (!arrastou) {
+      arrastou = true;
+      carousel.setPointerCapture(e.pointerId);
+      carousel.classList.add('is-dragging');
+    }
+    e.preventDefault();
+    carousel.scrollLeft = arrasto.inicio - dx;
+  });
+  const soltar = (e) => {
+    if (!arrasto || e.pointerId !== arrasto.id) return;
+    arrasto = null;
+    if (!arrastou) return;
+    const posicao = carousel.scrollLeft;
+    carousel.classList.remove('is-dragging');
+    carousel.scrollLeft = posicao;
+    const passo = step();
+    carousel.scrollTo({ left: Math.round(posicao / passo) * passo, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  };
+  carousel.addEventListener('pointerup', soltar);
+  carousel.addEventListener('pointercancel', soltar);
+  carousel.addEventListener('click', (e) => {
+    if (arrastou) { e.preventDefault(); e.stopImmediatePropagation(); arrastou = false; }
+  }, true);
+
   // play: troca a miniatura pelo player do YouTube
   // ALTERAÇÃO: uma única URL controla o vídeo e sua miniatura.
   function obterVideoId(valor) {
@@ -197,7 +234,7 @@ if (carousel && carPrev && carNext) {
   }
 
   // Atualiza cada miniatura usando a URL do próprio botão.
-  carousel.querySelectorAll('.short-thumb').forEach((thumb) => {
+  document.querySelectorAll('.short-thumb').forEach((thumb) => {
     const id = obterVideoId(thumb.dataset.video);
     const imagem = thumb.querySelector('img');
 
@@ -207,9 +244,9 @@ if (carousel && carPrev && carNext) {
   });
 
   // Abre somente o vídeo do card clicado.
-  carousel.addEventListener('click', (e) => {
+  document.addEventListener('click', (e) => {
     const thumb = e.target.closest('.short-thumb');
-    if (!thumb || !carousel.contains(thumb)) return;
+    if (!thumb) return;
 
     const id = obterVideoId(thumb.dataset.video);
     if (!id) {
@@ -234,8 +271,36 @@ if (carousel && carPrev && carNext) {
     iframe.allowFullscreen = true;
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
 
+    const quadro = document.createElement('div');
+    quadro.className = 'short-frame';
+    quadro.appendChild(iframe);
+
+    const telaCheia = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+    if (telaCheia && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
+      const botao = document.createElement('button');
+      botao.type = 'button';
+      botao.className = 'fs-btn';
+      botao.setAttribute('aria-label', 'Ver vídeo em tela cheia');
+      botao.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      botao.addEventListener('click', () => {
+        const atual = document.fullscreenElement || document.webkitFullscreenElement;
+        if (atual === quadro) {
+          (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        } else {
+          (quadro.requestFullscreen || quadro.webkitRequestFullscreen).call(quadro);
+        }
+      });
+      const atualizar = () => {
+        const cheio = (document.fullscreenElement || document.webkitFullscreenElement) === quadro;
+        botao.setAttribute('aria-label', cheio ? 'Sair da tela cheia' : 'Ver vídeo em tela cheia');
+      };
+      document.addEventListener('fullscreenchange', atualizar);
+      document.addEventListener('webkitfullscreenchange', atualizar);
+      quadro.appendChild(botao);
+    }
+
     pausarOutrosVideos(null);
-    thumb.replaceWith(iframe);
+    thumb.replaceWith(quadro);
     iframe.focus();
     registrarPlayerYouTube(iframe);
   });
@@ -331,3 +396,19 @@ if (carousel && carPrev && carNext) {
     });
   }
 }
+// Botão de copiar cupom (troca o texto sem mudar o tamanho do botão)
+document.querySelectorAll('.copy-btn').forEach((botao) => {
+  const aviso = botao.nextElementSibling;
+  let tempo;
+  botao.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(botao.dataset.copy);
+      botao.classList.add('is-copied');
+      if (aviso) aviso.textContent = 'Cupom ' + botao.dataset.copy + ' copiado';
+      clearTimeout(tempo);
+      tempo = setTimeout(() => { botao.classList.remove('is-copied'); if (aviso) aviso.textContent = ''; }, 2500);
+    } catch {
+      if (aviso) aviso.textContent = 'Não deu para copiar. O cupom é ' + botao.dataset.copy;
+    }
+  });
+});

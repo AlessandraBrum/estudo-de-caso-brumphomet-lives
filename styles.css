@@ -1838,3 +1838,170 @@ footer::before {
 /* ==========================================================================
    FIM ACABAMENTO VISUAL
    ========================================================================== */
+
+/* Parcerias comerciais */
+.partners-grid {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.partners-grid .content-block {
+  margin-bottom: 0;
+}
+
+@media(min-width:760px) {
+  .partners-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Carrossel: arrastar com o mouse */
+.carousel {
+  cursor: grab;
+}
+
+.carousel.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  user-select: none;
+}
+
+/* Parcerias: botão de copiar cupom e vídeo */
+.copy-btn {
+  cursor: pointer;
+}
+
+.partner-video {
+  width: min(100%, 240px);
+  margin: var(--space-6) auto 0;
+  text-align: left;
+}
+
+/* Parcerias: caixas e vídeos alinhados no computador */
+.cupom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.cupom__off {
+  color: #7EE2A8;
+  font-weight: var(--font-bold);
+  font-size: 14px;
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-pill);
+  border: 1px solid #7EE2A8;
+  background: #12291C;
+  color: #7EE2A8;
+  font: inherit;
+  font-weight: var(--font-bold);
+  font-size: 14px;
+}
+
+.copy-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.copy-btn:hover {
+  background: #183826;
+}
+
+.copy-btn:focus-visible {
+  outline: 2px solid #7EE2A8;
+  outline-offset: 3px;
+}
+
+@media(min-width:760px) {
+  .partners-grid .content-block {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 5;
+    row-gap: 0;
+    align-content: start;
+  }
+
+  .partners-grid .content-block p+p {
+    margin-top: 0;
+  }
+}
+
+.copy-btn__labels {
+  display: inline-grid;
+}
+
+.copy-btn__labels > span {
+  grid-area: 1 / 1;
+  text-align: center;
+}
+
+.copy-btn__done,
+.copy-btn.is-copied .copy-btn__text {
+  visibility: hidden;
+}
+
+.copy-btn.is-copied .copy-btn__done {
+  visibility: visible;
+}
+
+/* Vídeo: tela cheia sem esticar nem cortar (9:16 no meio da tela) */
+.short-frame {
+  position: relative;
+}
+
+.fs-btn {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 244, 245, .35);
+  background: rgba(17, 17, 17, .85);
+  color: #fff;
+  cursor: pointer;
+}
+
+.fs-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.fs-btn:hover,
+.fs-btn:focus-visible {
+  border-color: var(--color-accent);
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.short-frame:fullscreen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+.short-frame:fullscreen .short-player {
+  width: min(100vw, calc(100vh * 9 / 16));
+  height: min(100vh, calc(100vw * 16 / 9));
+  aspect-ratio: auto;
+}
+
+.short-frame:fullscreen .fs-btn {
+  top: var(--space-4);
+  left: var(--space-4);
+}
