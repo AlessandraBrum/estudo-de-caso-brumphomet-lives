@@ -147,7 +147,9 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 if (carousel && carPrev && carNext) {
   const step = () => { const c = carousel.querySelector('.short-card'); return c ? c.offsetWidth + 16 : 240; };
   const move = (dir) => carousel.scrollBy({ left: dir * step() * 2, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  const carToolbar = document.querySelector('.carousel-toolbar');
   const updateButtons = () => {
+    if (carToolbar) carToolbar.classList.toggle('is-hidden', carousel.scrollWidth - carousel.clientWidth <= 2);
     carPrev.disabled = carousel.scrollLeft <= 2;
     carNext.disabled = carousel.scrollLeft >= carousel.scrollWidth - carousel.clientWidth - 2;
   };

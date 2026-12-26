@@ -2005,3 +2005,12 @@ footer::before {
   top: var(--space-4);
   left: var(--space-4);
 }
+
+/* Carrossel: setas só aparecem quando há vídeos escondidos para o lado */
+.carousel-toolbar.is-hidden {
+  display: none;
+}
+
+.carousel .short-card {
+  width: clamp(200px, calc((100% - 4 * var(--space-4)) / 5), 220px);
+}
